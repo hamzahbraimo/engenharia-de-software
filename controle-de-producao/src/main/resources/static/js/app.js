@@ -720,4 +720,904 @@ if (dashboardDate) {
 })();
 
 
+/* =====================================================
+   ETAPA 7 - GESTÃO DE CUSTOS
+===================================================== */
+
+(function initializeCostsPage() {
+
+    const tableBody = document.getElementById("costsTableBody");
+
+    if (!tableBody) return;
+
+    const totalCostElement = document.getElementById("totalCost");
+    const materialsCostElement = document.getElementById("materialsCost");
+    const indirectCostElement = document.getElementById("indirectCost");
+    const analyzedJobsElement = document.getElementById("analyzedJobs");
+
+    const searchInput = document.getElementById("costSearch");
+    const filterSelect = document.getElementById("costFilter");
+
+    const modal = document.getElementById("costDetailsModal");
+    const detailsContent = document.getElementById("costDetailsContent");
+    const detailReference = document.getElementById("detailReference");
+
+    const exportButton = document.getElementById("exportCostsBtn");
+
+    const jobs = [
+        {
+            reference: "TRB-001",
+            name: "Estrutura metálica industrial",
+            materials: 28500,
+            indirect: 8500,
+            details: [
+                { name: "Chapa de aço", quantity: 100, unit: "Kg", price: 180 },
+                { name: "Parafusos industriais", quantity: 250, unit: "Un.", price: 12 }
+            ]
+        },
+        {
+            reference: "TRB-002",
+            name: "Conexões metálicas especiais",
+            materials: 42000,
+            indirect: 12000,
+            details: [
+                { name: "Tubos metálicos", quantity: 60, unit: "m", price: 450 },
+                { name: "Discos de corte", quantity: 30, unit: "Un.", price: 95 }
+            ]
+        },
+        {
+            reference: "TRB-003",
+            name: "Suportes de fixação",
+            materials: 12500,
+            indirect: 4500,
+            details: [
+                { name: "Chapa de aço", quantity: 50, unit: "Kg", price: 180 },
+                { name: "Parafusos industriais", quantity: 300, unit: "Un.", price: 12 }
+            ]
+        },
+        {
+            reference: "TRB-004",
+            name: "Tubagens industriais",
+            materials: 58000,
+            indirect: 17500,
+            details: [
+                { name: "Tubos metálicos", quantity: 100, unit: "m", price: 450 },
+                { name: "Varetas de soldadura", quantity: 20, unit: "Kg", price: 320 }
+            ]
+        },
+        {
+            reference: "TRB-005",
+            name: "Peças de ligação",
+            materials: 18000,
+            indirect: 6000,
+            details: [
+                { name: "Chapa de aço", quantity: 70, unit: "Kg", price: 180 },
+                { name: "Discos de corte", quantity: 20, unit: "Un.", price: 95 }
+            ]
+        },
+        {
+            reference: "TRB-006",
+            name: "Conectores de pressão",
+            materials: 35000,
+            indirect: 10000,
+            details: [
+                { name: "Tubos metálicos", quantity: 55, unit: "m", price: 450 },
+                { name: "Varetas de soldadura", quantity: 25, unit: "Kg", price: 320 }
+            ]
+        }
+    ];
+
+    function formatMoney(value) {
+        return value.toLocaleString("pt-MZ") + " MT";
+    }
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, character => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[character]);
+    }
+
+    function getTotal(job) {
+        return job.materials + job.indirect;
+    }
+
+    function renderCosts() {
+
+        const search = searchInput.value.toLowerCase().trim();
+        const filter = filterSelect.value;
+
+        const filteredJobs = jobs.filter(job => {
+
+            const matchesSearch =
+                job.name.toLowerCase().includes(search) ||
+                job.reference.toLowerCase().includes(search);
+
+            const total = getTotal(job);
+
+            let matchesFilter = true;
+
+            if (filter === "high") {
+                matchesFilter = total > 50000;
+            }
+
+            if (filter === "low") {
+                matchesFilter = total <= 50000;
+            }
+
+            return matchesSearch && matchesFilter;
+        });
+
+        tableBody.innerHTML = filteredJobs.map(job => `
+            <tr>
+                <td><strong>${escapeHTML(job.reference)}</strong></td>
+                <td>${escapeHTML(job.name)}</td>
+                <td>${formatMoney(job.materials)}</td>
+                <td>${formatMoney(job.indirect)}</td>
+                <td><strong>${formatMoney(getTotal(job))}</strong></td>
+                <td>
+                    <button type="button"
+                            class="view-cost-btn"
+                            data-reference="${escapeHTML(job.reference)}"
+                            title="Consultar detalhes">
+                        <i class="fa-solid fa-eye"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join("");
+
+        document.getElementById("costsEmpty").hidden =
+            filteredJobs.length > 0;
+    }
+
+    function updateStatistics() {
+
+        const materials = jobs.reduce(
+            (sum, job) => sum + job.materials, 0
+        );
+
+        const indirect = jobs.reduce(
+            (sum, job) => sum + job.indirect, 0
+        );
+
+        totalCostElement.textContent = formatMoney(materials + indirect);
+        materialsCostElement.textContent = formatMoney(materials);
+        indirectCostElement.textContent = formatMoney(indirect);
+        analyzedJobsElement.textContent = jobs.length;
+    }
+
+    function showDetails(reference) {
+
+        const job = jobs.find(item => item.reference === reference);
+
+        if (!job) return;
+
+        detailReference.textContent = job.reference + " — " + job.name;
+
+        const materialRows = job.details.map(item => `
+            <tr>
+                <td>${escapeHTML(item.name)}</td>
+                <td>${item.quantity} ${escapeHTML(item.unit)}</td>
+                <td>${formatMoney(item.price)}</td>
+                <td>${formatMoney(item.quantity * item.price)}</td>
+            </tr>
+        `).join("");
+
+        detailsContent.innerHTML = `
+            <div class="cost-detail-summary">
+                <p><strong>Trabalho:</strong> ${escapeHTML(job.name)}</p>
+                <p><strong>Referência:</strong> ${escapeHTML(job.reference)}</p>
+            </div>
+
+            <h3 style="margin:20px 0 12px;color:#17365D;">
+                Materiais consumidos
+            </h3>
+
+            <div style="overflow-x:auto;">
+                <table class="costs-table">
+                    <thead>
+                        <tr>
+                            <th>Material</th>
+                            <th>Quantidade</th>
+                            <th>Preço unitário</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>${materialRows}</tbody>
+                </table>
+            </div>
+
+            <div class="cost-detail-totals" style="margin-top:20px;">
+                <p>Custos de materiais:
+                    <strong>${formatMoney(job.materials)}</strong>
+                </p>
+                <p>Custos indiretos:
+                    <strong>${formatMoney(job.indirect)}</strong>
+                </p>
+                <hr style="margin:12px 0;border:0;border-top:1px solid #e7ebf0;">
+                <p style="font-size:16px;color:#17365D;">
+                    <strong>Custo total: ${formatMoney(getTotal(job))}</strong>
+                </p>
+            </div>
+        `;
+
+        modal.classList.add("active");
+    }
+
+    function exportCosts() {
+
+        const headers = [
+            "Referencia",
+            "Trabalho",
+            "Materiais (MT)",
+            "Custos indiretos (MT)",
+            "Custo total (MT)"
+        ];
+
+        const rows = jobs.map(job => [
+            job.reference,
+            job.name,
+            job.materials,
+            job.indirect,
+            getTotal(job)
+        ]);
+
+        const csv = [
+            headers,
+            ...rows
+        ].map(row =>
+            row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(";")
+        ).join("\n");
+
+        const blob = new Blob(["\uFEFF" + csv], {
+            type: "text/csv;charset=utf-8;"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "relatorio-custos-acme.csv";
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
+
+    searchInput.addEventListener("input", renderCosts);
+    filterSelect.addEventListener("change", renderCosts);
+
+    tableBody.addEventListener("click", event => {
+
+        const button = event.target.closest(".view-cost-btn");
+
+        if (!button) return;
+
+        showDetails(button.dataset.reference);
+    });
+
+    document.querySelectorAll('[data-close="costDetailsModal"]').forEach(button => {
+        button.addEventListener("click", () => {
+            modal.classList.remove("active");
+        });
+    });
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) {
+            modal.classList.remove("active");
+        }
+    });
+
+    exportButton.addEventListener("click", exportCosts);
+
+    updateStatistics();
+    renderCosts();
+
+})();
+
+
+/* =====================================================
+   ETAPA 7 - RELATÓRIOS
+===================================================== */
+
+(function initializeReportsPage() {
+
+    const productionChart = document.getElementById("productionChart");
+
+    if (!productionChart) return;
+
+    const costDistribution = document.getElementById("costDistribution");
+
+    const periodSelect = document.getElementById("reportPeriod");
+    const typeSelect = document.getElementById("reportType");
+    const applyButton = document.getElementById("applyReportFilters");
+    const exportButton = document.getElementById("exportReportsBtn");
+
+    const completedElement = document.getElementById("reportCompleted");
+    const hoursElement = document.getElementById("reportHours");
+    const costElement = document.getElementById("reportCost");
+    const workersElement = document.getElementById("reportWorkers");
+
+    const reportData = {
+        week: {
+            completed: 8,
+            hours: 112,
+            cost: 72500,
+            workers: 8,
+            production: [3, 5, 4, 6, 5, 8],
+            labels: ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
+        },
+        month: {
+            completed: 28,
+            hours: 436,
+            cost: 284500,
+            workers: 12,
+            production: [12, 18, 15, 23, 19, 28],
+            labels: ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5", "Sem 6"]
+        },
+        year: {
+            completed: 312,
+            hours: 4850,
+            cost: 3150000,
+            workers: 15,
+            production: [18, 22, 20, 25, 28, 30, 24, 32, 26, 29, 35, 23],
+            labels: ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
+                     "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
+        }
+    };
+
+    function formatMoney(value) {
+        return value.toLocaleString("pt-MZ") + " MT";
+    }
+
+    function renderProductionChart(data) {
+
+        const maxValue = Math.max(...data.production, 1);
+
+        productionChart.innerHTML = data.production.map((value, index) => {
+
+            const height = (value / maxValue) * 100;
+
+            return `
+                <div class="chart-column">
+                    <strong>${value}</strong>
+                    <div class="bar" style="height:${height}%"></div>
+                    <span>${data.labels[index]}</span>
+                </div>
+            `;
+        }).join("");
+    }
+
+    function renderCostDistribution(data) {
+
+        const materials = Math.round(data.cost * 0.68);
+        const indirect = Math.round(data.cost * 0.22);
+        const labor = data.cost - materials - indirect;
+
+        const categories = [
+            {
+                name: "Materiais",
+                value: materials,
+                percentage: 68
+            },
+            {
+                name: "Custos indiretos",
+                value: indirect,
+                percentage: 22
+            },
+            {
+                name: "Mão de obra",
+                value: labor,
+                percentage: 10
+            }
+        ];
+
+        costDistribution.innerHTML = categories.map(category => `
+            <div class="distribution-item">
+                <div class="distribution-label">
+                    <span>${category.name}</span>
+                    <strong>${formatMoney(category.value)}</strong>
+                </div>
+
+                <div class="distribution-bar">
+                    <span style="width:${category.percentage}%"></span>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    function applyFilters() {
+
+        const period = periodSelect.value;
+        const type = typeSelect.value;
+
+        const data = reportData[period];
+
+        completedElement.textContent = data.completed;
+        hoursElement.textContent = data.hours.toLocaleString("pt-MZ") + " h";
+        costElement.textContent = formatMoney(data.cost);
+        workersElement.textContent = data.workers;
+
+        renderProductionChart(data);
+        renderCostDistribution(data);
+
+        // Visibilidade demonstrativa das secções
+        const productionPanel = productionChart.closest(".report-panel");
+        const distributionPanel = costDistribution.closest(".report-panel");
+        const performancePanel = document.querySelector(".reports-panel");
+
+        productionPanel.style.display =
+            type === "general" || type === "production" ? "" : "none";
+
+        distributionPanel.style.display =
+            type === "general" || type === "costs" ? "" : "none";
+
+        performancePanel.style.display =
+            type === "general" || type === "performance" ? "" : "none";
+    }
+
+    function exportReport() {
+
+        const period = periodSelect.value;
+        const data = reportData[period];
+
+        const content = [
+            ["Indicador", "Valor"],
+            ["Periodo", period],
+            ["Trabalhos concluidos", data.completed],
+            ["Horas de producao", data.hours],
+            ["Custo de producao (MT)", data.cost],
+            ["Artesaos ativos", data.workers]
+        ].map(row =>
+            row.map(value =>
+                `"${String(value).replace(/"/g, '""')}"`
+            ).join(";")
+        ).join("\n");
+
+        const blob = new Blob(["\uFEFF" + content], {
+            type: "text/csv;charset=utf-8;"
+        });
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "relatorio-acme.csv";
+        link.click();
+
+        URL.revokeObjectURL(url);
+    }
+
+    applyButton.addEventListener("click", applyFilters);
+    exportButton.addEventListener("click", exportReport);
+
+    applyFilters();
+
+})();
+
+
+/* =====================================================
+   ETAPA 8 - ANÁLISE HISTÓRICA
+===================================================== */
+
+(function initializeHistoricalAnalysis() {
+
+    const historyTableBody = document.getElementById("historyTableBody");
+
+    // Impede a execução noutras páginas
+    if (!historyTableBody) return;
+
+    const startDateInput = document.getElementById("historyStartDate");
+    const endDateInput = document.getElementById("historyEndDate");
+    const statusFilter = document.getElementById("historyStatus");
+    const searchInput = document.getElementById("historySearch");
+
+    const totalJobsElement = document.getElementById("historyTotalJobs");
+    const completedJobsElement = document.getElementById("historyCompletedJobs");
+    const totalHoursElement = document.getElementById("historyTotalHours");
+    const totalCostElement = document.getElementById("historyTotalCost");
+
+    const chartContainer = document.getElementById("historyProductionChart");
+    const artisanTableBody = document.getElementById("artisanHistoryBody");
+    const emptyMessage = document.getElementById("historyEmpty");
+
+    const applyButton = document.getElementById("applyHistoryFilters");
+    const resetButton = document.getElementById("resetHistoryFilters");
+
+    const currencyFormatter = new Intl.NumberFormat("pt-MZ", {
+        maximumFractionDigits: 0
+    });
+
+    function formatCurrency(value) {
+        return currencyFormatter.format(value) + " MT";
+    }
+
+    // Dados fictícios para demonstração
+    const historicalJobs = [
+        {
+            reference: "JOB-2026-001",
+            name: "Conexão metálica tipo A",
+            artisan: "João Manuel",
+            date: "2026-01-12",
+            hours: 18,
+            cost: 12500,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-002",
+            name: "Flange industrial",
+            artisan: "Carlos Alberto",
+            date: "2026-01-20",
+            hours: 24,
+            cost: 18500,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-003",
+            name: "Tubo de ligação",
+            artisan: "Pedro Luís",
+            date: "2026-02-08",
+            hours: 15,
+            cost: 9800,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-004",
+            name: "Adaptador metálico",
+            artisan: "João Manuel",
+            date: "2026-02-18",
+            hours: 21,
+            cost: 14300,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-005",
+            name: "Conexão hidráulica",
+            artisan: "António José",
+            date: "2026-03-05",
+            hours: 28,
+            cost: 22000,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-006",
+            name: "Flange de pressão",
+            artisan: "Carlos Alberto",
+            date: "2026-03-17",
+            hours: 32,
+            cost: 27500,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-007",
+            name: "Suporte industrial",
+            artisan: "Pedro Luís",
+            date: "2026-04-09",
+            hours: 12,
+            cost: 8500,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-008",
+            name: "Conexão especial",
+            artisan: "António José",
+            date: "2026-04-22",
+            hours: 26,
+            cost: 19500,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-009",
+            name: "Estrutura metálica",
+            artisan: "João Manuel",
+            date: "2026-05-11",
+            hours: 35,
+            cost: 31000,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-010",
+            name: "Tubo reforçado",
+            artisan: "Carlos Alberto",
+            date: "2026-05-25",
+            hours: 20,
+            cost: 16000,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-011",
+            name: "Adaptador industrial",
+            artisan: "Pedro Luís",
+            date: "2026-06-13",
+            hours: 17,
+            cost: 11800,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-012",
+            name: "Flange especial",
+            artisan: "António José",
+            date: "2026-06-28",
+            hours: 30,
+            cost: 24500,
+            status: "in-progress"
+        },
+        {
+            reference: "JOB-2026-013",
+            name: "Conexão de pressão",
+            artisan: "João Manuel",
+            date: "2026-07-14",
+            hours: 22,
+            cost: 17500,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-014",
+            name: "Tubo industrial",
+            artisan: "Carlos Alberto",
+            date: "2026-07-29",
+            hours: 19,
+            cost: 13500,
+            status: "in-progress"
+        },
+        {
+            reference: "JOB-2026-015",
+            name: "Suporte metálico",
+            artisan: "Pedro Luís",
+            date: "2026-08-16",
+            hours: 25,
+            cost: 20500,
+            status: "completed"
+        },
+        {
+            reference: "JOB-2026-016",
+            name: "Conexão hidráulica",
+            artisan: "António José",
+            date: "2026-08-27",
+            hours: 16,
+            cost: 11200,
+            status: "in-progress"
+        }
+    ];
+
+    const artisanNames = [
+        "João Manuel",
+        "Carlos Alberto",
+        "Pedro Luís",
+        "António José"
+    ];
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, function (character) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            }[character];
+        });
+    }
+
+    function getFilteredJobs() {
+
+        const startDate = startDateInput.value;
+        const endDate = endDateInput.value;
+        const selectedStatus = statusFilter.value;
+        const search = searchInput.value.trim().toLowerCase();
+
+        return historicalJobs.filter(job => {
+
+            const matchesStart = !startDate || job.date >= startDate;
+            const matchesEnd = !endDate || job.date <= endDate;
+
+            const matchesStatus =
+                selectedStatus === "all" ||
+                job.status === selectedStatus;
+
+            const matchesSearch =
+                job.reference.toLowerCase().includes(search) ||
+                job.name.toLowerCase().includes(search) ||
+                job.artisan.toLowerCase().includes(search);
+
+            return matchesStart &&
+                matchesEnd &&
+                matchesStatus &&
+                matchesSearch;
+        });
+    }
+
+    function renderHistoryTable(jobs) {
+
+        historyTableBody.innerHTML = "";
+
+        jobs.forEach(job => {
+
+            const statusLabel = job.status === "completed"
+                ? "Concluído"
+                : "Em produção";
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHTML(job.reference)}</td>
+                <td>${escapeHTML(job.name)}</td>
+                <td>${escapeHTML(job.artisan)}</td>
+                <td>${new Date(job.date + "T12:00:00").toLocaleDateString("pt-PT")}</td>
+                <td>${job.hours} h</td>
+                <td>${formatCurrency(job.cost)}</td>
+                <td>
+                    <span class="history-status ${job.status}">
+                        ${statusLabel}
+                    </span>
+                </td>
+            `;
+
+            historyTableBody.appendChild(row);
+        });
+
+        emptyMessage.hidden = jobs.length > 0;
+    }
+
+    function renderStatistics(jobs) {
+
+        const completedJobs = jobs.filter(
+            job => job.status === "completed"
+        );
+
+        const totalHours = jobs.reduce(
+            (total, job) => total + job.hours, 0
+        );
+
+        const totalCost = jobs.reduce(
+            (total, job) => total + job.cost, 0
+        );
+
+        totalJobsElement.textContent = jobs.length;
+
+        completedJobsElement.textContent = completedJobs.length;
+
+        totalHoursElement.textContent = totalHours + " h";
+
+        totalCostElement.textContent = formatCurrency(totalCost);
+    }
+
+    function renderArtisanPerformance(jobs) {
+
+        artisanTableBody.innerHTML = "";
+
+        artisanNames.forEach(name => {
+
+            const artisanJobs = jobs.filter(
+                job => job.artisan === name
+            );
+
+            const completed = artisanJobs.filter(
+                job => job.status === "completed"
+            );
+
+            const hours = completed.reduce(
+                (total, job) => total + job.hours, 0
+            );
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${escapeHTML(name)}</td>
+                <td>${completed.length}</td>
+                <td>${hours} h</td>
+                <td>
+                    ${artisanJobs.length > 0
+                        ? Math.round((completed.length / artisanJobs.length) * 100) + "%"
+                        : "—"}
+                </td>
+            `;
+
+            artisanTableBody.appendChild(row);
+        });
+    }
+
+    function renderProductionChart(jobs) {
+
+        chartContainer.innerHTML = "";
+
+        const months = [
+            { label: "Jan", number: "01" },
+            { label: "Fev", number: "02" },
+            { label: "Mar", number: "03" },
+            { label: "Abr", number: "04" },
+            { label: "Mai", number: "05" },
+            { label: "Jun", number: "06" },
+            { label: "Jul", number: "07" },
+            { label: "Ago", number: "08" },
+            { label: "Set", number: "09" },
+            { label: "Out", number: "10" },
+            { label: "Nov", number: "11" },
+            { label: "Dez", number: "12" }
+        ];
+
+        const monthlyData = months.map(month => {
+
+            const count = jobs.filter(job =>
+                job.status === "completed" &&
+                job.date.substring(5, 7) === month.number
+            ).length;
+
+            return {
+                label: month.label,
+                count: count
+            };
+        });
+
+        const maxValue = Math.max(
+            ...monthlyData.map(month => month.count),
+            1
+        );
+
+        monthlyData.forEach(month => {
+
+            const column = document.createElement("div");
+            column.className = "history-chart-column";
+
+            const height = (month.count / maxValue) * 145;
+
+            column.innerHTML = `
+                <strong>${month.count}</strong>
+                <div class="history-bar"
+                     style="height: ${height}px"></div>
+                <span>${month.label}</span>
+            `;
+
+            chartContainer.appendChild(column);
+        });
+    }
+
+    function renderHistory() {
+
+        const filteredJobs = getFilteredJobs();
+
+        renderHistoryTable(filteredJobs);
+        renderStatistics(filteredJobs);
+        renderArtisanPerformance(filteredJobs);
+        renderProductionChart(filteredJobs);
+    }
+
+    // Aplicar filtros
+    applyButton.addEventListener("click", function () {
+
+        if (
+            startDateInput.value &&
+            endDateInput.value &&
+            startDateInput.value > endDateInput.value
+        ) {
+            alert("A data inicial não pode ser posterior à data final.");
+            return;
+        }
+
+        renderHistory();
+    });
+
+    // Pesquisa dinâmica
+    searchInput.addEventListener("input", renderHistory);
+
+    // Limpar filtros
+    resetButton.addEventListener("click", function () {
+
+        startDateInput.value = "";
+        endDateInput.value = "";
+        statusFilter.value = "all";
+        searchInput.value = "";
+
+        renderHistory();
+    });
+
+    // Renderização inicial
+    renderHistory();
+
+})();
+
+
+
 

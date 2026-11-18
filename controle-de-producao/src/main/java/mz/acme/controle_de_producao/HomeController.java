@@ -41,4 +41,9 @@ public String custos() {
 public String relatorios() {
     return "relatorios";
 }
+
+@GetMapping("/historico")
+public String historico() {
+    return "historico";
+}
 }
