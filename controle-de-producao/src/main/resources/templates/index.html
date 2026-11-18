@@ -33,9 +33,271 @@
             <div th:replace="~{fragments/header :: header}"></div>
 
             <!-- Conteúdo da página -->
-            <main class="main-content">
-                <!-- Aqui ficará o dashboard -->
-            </main>
+           
+<main class="main-content">
+
+    <!-- Título e data -->
+    <section class="dashboard-heading">
+        <div>
+            <span class="section-eyebrow">PRODUCTION OVERVIEW</span>
+            <h1>Dashboard</h1>
+            <p>Bem-vindo ao painel de controlo da produção.</p>
+        </div>
+
+        <div class="dashboard-date">
+            <i class="fa-regular fa-calendar"></i>
+            <span id="dashboardDate">--</span>
+        </div>
+    </section>
+
+    <!-- Indicadores -->
+    <section class="dashboard-stats">
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span>Trabalhos ativos</span>
+                <div class="stat-icon navy">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </div>
+            </div>
+            <h2>12</h2>
+            <span class="stat-description">Encomendas em produção</span>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span>Etapas concluídas</span>
+                <div class="stat-icon green">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+            </div>
+            <h2>28</h2>
+            <span class="stat-description">No período demonstrativo</span>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span>Artesãos ativos</span>
+                <div class="stat-icon blue">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+            <h2>08</h2>
+            <span class="stat-description">Em atividade</span>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span>Trabalhos pendentes</span>
+                <div class="stat-icon orange">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+            <h2>04</h2>
+            <span class="stat-description">Aguardam intervenção</span>
+        </article>
+
+    </section>
+
+    <!-- Produção e atividade -->
+    <section class="dashboard-main-grid">
+
+        <!-- Trabalhos em curso -->
+        <div class="dashboard-panel production-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Trabalhos em produção</h3>
+                    <p>Acompanhamento das encomendas em curso</p>
+                </div>
+
+                <a href="#" class="panel-link">
+                    Ver todos <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="production-table">
+                    <thead>
+                        <tr>
+                            <th>Referência</th>
+                            <th>Trabalho</th>
+                            <th>Responsável</th>
+                            <th>Progresso</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td>#ACM-001</td>
+                            <td>Conexão metálica A</td>
+                            <td>João M.</td>
+                            <td>
+                                <div class="progress-cell">
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 75%"></div>
+                                    </div>
+                                    <span>75%</span>
+                                </div>
+                            </td>
+                            <td><span class="status-badge in-progress">Em curso</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>#ACM-002</td>
+                            <td>Válvula industrial B</td>
+                            <td>Pedro C.</td>
+                            <td>
+                                <div class="progress-cell">
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 45%"></div>
+                                    </div>
+                                    <span>45%</span>
+                                </div>
+                            </td>
+                            <td><span class="status-badge in-progress">Em curso</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>#ACM-003</td>
+                            <td>Adaptador metálico C</td>
+                            <td>Maria S.</td>
+                            <td>
+                                <div class="progress-cell">
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 90%"></div>
+                                    </div>
+                                    <span>90%</span>
+                                </div>
+                            </td>
+                            <td><span class="status-badge almost-done">Quase concluído</span></td>
+                        </tr>
+
+                        <tr>
+                            <td>#ACM-004</td>
+                            <td>Flange industrial D</td>
+                            <td>Carlos L.</td>
+                            <td>
+                                <div class="progress-cell">
+                                    <div class="progress-track">
+                                        <div class="progress-fill" style="width: 20%"></div>
+                                    </div>
+                                    <span>20%</span>
+                                </div>
+                            </td>
+                            <td><span class="status-badge pending">Pendente</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+        <!-- Atividade recente -->
+        <div class="dashboard-panel activity-panel">
+
+            <div class="panel-heading">
+                <div>
+                    <h3>Atividade recente</h3>
+                    <p>Últimos registos demonstrativos</p>
+                </div>
+            </div>
+
+            <div class="activity-list">
+
+                <div class="activity-item">
+                    <div class="activity-icon completed">
+                        <i class="fa-solid fa-check"></i>
+                    </div>
+                    <div>
+                        <strong>Etapa concluída</strong>
+                        <p>João M. concluiu uma etapa.</p>
+                        <span>Há 15 minutos</span>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon material">
+                        <i class="fa-solid fa-box"></i>
+                    </div>
+                    <div>
+                        <strong>Material registado</strong>
+                        <p>Consumo de aço registado.</p>
+                        <span>Há 40 minutos</span>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon production">
+                        <i class="fa-solid fa-play"></i>
+                    </div>
+                    <div>
+                        <strong>Produção iniciada</strong>
+                        <p>Trabalho #ACM-004 iniciado.</p>
+                        <span>Há 1 hora</span>
+                    </div>
+                </div>
+
+                <div class="activity-item">
+                    <div class="activity-icon shift">
+                        <i class="fa-solid fa-clock"></i>
+                    </div>
+                    <div>
+                        <strong>Turno registado</strong>
+                        <p>Turno da manhã atualizado.</p>
+                        <span>Há 2 horas</span>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Acessos rápidos -->
+    <section class="quick-access-section">
+
+        <div class="panel-heading">
+            <div>
+                <h3>Acessos rápidos</h3>
+                <p>Atalhos para as principais operações</p>
+            </div>
+        </div>
+
+        <div class="quick-access-grid">
+
+            <a href="#" class="quick-access-card">
+                <i class="fa-solid fa-industry"></i>
+                <span>Gestão da produção</span>
+                <i class="fa-solid fa-arrow-right arrow"></i>
+            </a>
+
+            <a href="#" class="quick-access-card">
+                <i class="fa-solid fa-boxes-stacked"></i>
+                <span>Materiais</span>
+                <i class="fa-solid fa-arrow-right arrow"></i>
+            </a>
+
+            <a href="#" class="quick-access-card">
+                <i class="fa-solid fa-clock"></i>
+                <span>Gestão de turnos</span>
+                <i class="fa-solid fa-arrow-right arrow"></i>
+            </a>
+
+            <a href="#" class="quick-access-card">
+                <i class="fa-solid fa-chart-column"></i>
+                <span>Relatórios</span>
+                <i class="fa-solid fa-arrow-right arrow"></i>
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
 
         </div>
 

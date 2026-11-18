@@ -129,3 +129,18 @@ if (loginForm) {
         }, 1000);
     });
 }
+
+//DashBoard
+const dashboardDate = document.getElementById("dashboardDate");
+
+if (dashboardDate) {
+    const today = new Date();
+
+    dashboardDate.textContent = today.toLocaleDateString("pt-PT", {
+        weekday: "long",
+        day: "2-digit",
+        month: "long",
+        year: "numeric"
+    });
+}
+
