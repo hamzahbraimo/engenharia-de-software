@@ -386,3 +386,338 @@ if (dashboardDate) {
 })();
 
 
+/* ==========================================
+   ETAPA 6 - MATERIAIS
+========================================== */
+
+(function () {
+    const table = document.getElementById("materialsTableBody");
+
+    if (!table) return;
+
+    let materials = [
+        {id: 1, name: "Chapa de aço", unit: "Kg", quantity: 250, minimum: 50, price: 180},
+        {id: 2, name: "Parafusos industriais", unit: "Unidade", quantity: 35, minimum: 50, price: 12},
+        {id: 3, name: "Tubos metálicos", unit: "Metro", quantity: 120, minimum: 30, price: 450},
+        {id: 4, name: "Discos de corte", unit: "Unidade", quantity: 0, minimum: 20, price: 95},
+        {id: 5, name: "Varetas de soldadura", unit: "Kg", quantity: 18, minimum: 10, price: 320}
+    ];
+
+    const $ = id => document.getElementById(id);
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#39;"
+        })[c]);
+    }
+
+    function status(material) {
+        if (material.quantity <= 0) return "out";
+        if (material.quantity <= material.minimum) return "low";
+        return "available";
+    }
+
+    function render() {
+        const search = $("materialSearch").value.toLowerCase();
+        const filter = $("materialFilter").value;
+
+        const filtered = materials.filter(m => {
+            const reference = `MAT-${String(m.id).padStart(3, "0")}`;
+
+            return (
+                (m.name.toLowerCase().includes(search) ||
+                 reference.toLowerCase().includes(search)) &&
+                (filter === "all" || status(m) === filter)
+            );
+        });
+
+        table.innerHTML = filtered.map(m => {
+            const state = status(m);
+            const label = {
+                available: "Disponível",
+                low: "Stock baixo",
+                out: "Sem stock"
+            }[state];
+
+            return `
+                <tr>
+                    <td>MAT-${String(m.id).padStart(3, "0")}</td>
+                    <td>${escapeHTML(m.name)}</td>
+                    <td>${escapeHTML(m.unit)}</td>
+                    <td>${m.quantity}</td>
+                    <td>${m.minimum}</td>
+                    <td>${m.price.toLocaleString("pt-MZ")} MZN</td>
+                    <td><span class="materials-status status-${state}">${label}</span></td>
+                    <td>
+                        <button class="materials-table-action"
+                                data-stock="${m.id}"
+                                title="Adicionar stock">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        $("materialsEmpty").hidden = filtered.length > 0;
+
+        $("totalMaterials").textContent = materials.length;
+        $("availableMaterials").textContent =
+            materials.filter(m => status(m) === "available").length;
+        $("lowMaterials").textContent =
+            materials.filter(m => status(m) === "low").length;
+        $("outMaterials").textContent =
+            materials.filter(m => status(m) === "out").length;
+    }
+
+    function openModal(id) {
+        $(id).classList.add("modal-visible");
+    }
+
+    function closeModal(id) {
+        $(id).classList.remove("modal-visible");
+    }
+
+    $("addMaterialBtn").addEventListener("click", () => {
+        openModal("materialModal");
+    });
+
+    document.querySelectorAll("[data-close]").forEach(button => {
+        button.addEventListener("click", () => closeModal(button.dataset.close));
+    });
+
+    ["materialModal", "stockModal"].forEach(id => {
+        $(id).addEventListener("click", event => {
+            if (event.target.id === id) closeModal(id);
+        });
+    });
+
+    $("materialForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        const name = $("materialName").value.trim();
+        const quantity = Number($("materialQuantity").value);
+        const minimum = Number($("materialMinimum").value);
+        const price = Number($("materialPrice").value);
+
+        if (!name || quantity < 0 || minimum < 0 || price < 0) {
+            alert("Verifique os dados introduzidos.");
+            return;
+        }
+
+        materials.push({
+            id: Math.max(0, ...materials.map(m => m.id)) + 1,
+            name,
+            unit: $("materialUnit").value,
+            quantity,
+            minimum,
+            price
+        });
+
+        event.target.reset();
+        closeModal("materialModal");
+        render();
+    });
+
+    table.addEventListener("click", event => {
+        const button = event.target.closest("[data-stock]");
+        if (!button) return;
+
+        const material = materials.find(m => m.id === Number(button.dataset.stock));
+
+        if (!material) return;
+
+        $("stockMaterialId").value = material.id;
+        $("stockMaterialName").textContent = material.name;
+        $("stockPrice").value = material.price;
+
+        openModal("stockModal");
+    });
+
+    $("stockForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        const material = materials.find(
+            m => m.id === Number($("stockMaterialId").value)
+        );
+
+        const quantity = Number($("stockQuantity").value);
+        const price = Number($("stockPrice").value);
+
+        if (!material || quantity <= 0 || price < 0) {
+            alert("Introduza valores válidos.");
+            return;
+        }
+
+        material.quantity += quantity;
+        material.price = price;
+
+        event.target.reset();
+        closeModal("stockModal");
+        render();
+    });
+
+    $("materialSearch").addEventListener("input", render);
+    $("materialFilter").addEventListener("change", render);
+
+    render();
+})();
+
+
+/* ==========================================
+   ETAPA 6 - TURNOS
+========================================== */
+
+(function () {
+    const table = document.getElementById("shiftsTableBody");
+
+    if (!table) return;
+
+    let shifts = [
+        {id: 1, name: "Turno da manhã", start: "07:00", end: "15:00", responsible: "Carlos Mucavele", date: "2026-11-18", status: "Em andamento"},
+        {id: 2, name: "Turno da tarde", start: "15:00", end: "23:00", responsible: "Ana Cossa", date: "2026-11-18", status: "Planeado"},
+        {id: 3, name: "Turno da noite", start: "23:00", end: "07:00", responsible: "José Matola", date: "2026-11-17", status: "Concluído"},
+        {id: 4, name: "Turno especial", start: "08:00", end: "12:00", responsible: "Pedro Nhantumbo", date: "2026-11-19", status: "Planeado"}
+    ];
+
+    const $ = id => document.getElementById(id);
+
+    function escapeHTML(value) {
+        return String(value).replace(/[&<>"']/g, c => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#39;"
+        })[c]);
+    }
+
+    function render() {
+        const search = $("shiftSearch").value.toLowerCase();
+        const filter = $("shiftFilter").value;
+
+        const filtered = shifts.filter(s => {
+            const reference = `TUR-${String(s.id).padStart(3, "0")}`;
+
+            return (
+                (s.name.toLowerCase().includes(search) ||
+                 s.responsible.toLowerCase().includes(search) ||
+                 reference.toLowerCase().includes(search)) &&
+                (filter === "all" || s.status === filter)
+            );
+        });
+
+        table.innerHTML = filtered.map(s => {
+            const stateClass = {
+                "Planeado": "planned",
+                "Em andamento": "active",
+                "Concluído": "completed"
+            }[s.status];
+
+            const date = new Date(s.date + "T00:00:00")
+                .toLocaleDateString("pt-PT");
+
+            return `
+                <tr>
+                    <td>TUR-${String(s.id).padStart(3, "0")}</td>
+                    <td>${escapeHTML(s.name)}</td>
+                    <td>${s.start} - ${s.end}</td>
+                    <td>${escapeHTML(s.responsible)}</td>
+                    <td>${date}</td>
+                    <td><span class="shifts-status status-${stateClass}">${s.status}</span></td>
+                    <td>
+                        <button class="shifts-table-action"
+                                data-shift="${s.id}"
+                                title="Alterar estado">
+                            <i class="fa-solid fa-rotate"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+
+        $("shiftsEmpty").hidden = filtered.length > 0;
+
+        $("totalShifts").textContent = shifts.length;
+        $("activeShifts").textContent =
+            shifts.filter(s => s.status === "Em andamento").length;
+        $("completedShifts").textContent =
+            shifts.filter(s => s.status === "Concluído").length;
+        $("plannedShifts").textContent =
+            shifts.filter(s => s.status === "Planeado").length;
+    }
+
+    function openModal() {
+        $("shiftModal").classList.add("modal-visible");
+    }
+
+    function closeModal() {
+        $("shiftModal").classList.remove("modal-visible");
+    }
+
+    $("addShiftBtn").addEventListener("click", openModal);
+
+    document.querySelectorAll("[data-close='shiftModal']").forEach(button => {
+        button.addEventListener("click", closeModal);
+    });
+
+    $("shiftModal").addEventListener("click", event => {
+        if (event.target.id === "shiftModal") closeModal();
+    });
+
+    $("shiftForm").addEventListener("submit", event => {
+        event.preventDefault();
+
+        const name = $("shiftName").value.trim();
+        const start = $("shiftStart").value;
+        const end = $("shiftEnd").value;
+        const responsible = $("shiftResponsible").value;
+        const date = $("shiftDate").value;
+
+        if (!name || !start || !end || !responsible || !date) {
+            alert("Preencha todos os campos.");
+            return;
+        }
+
+        if (start === end) {
+            alert("A hora de início e fim não podem ser iguais.");
+            return;
+        }
+
+        shifts.push({
+            id: Math.max(0, ...shifts.map(s => s.id)) + 1,
+            name,
+            start,
+            end,
+            responsible,
+            date,
+            status: "Planeado"
+        });
+
+        event.target.reset();
+        closeModal();
+        render();
+    });
+
+    table.addEventListener("click", event => {
+        const button = event.target.closest("[data-shift]");
+        if (!button) return;
+
+        const shift = shifts.find(s => s.id === Number(button.dataset.shift));
+
+        if (!shift) return;
+
+        const states = ["Planeado", "Em andamento", "Concluído"];
+        const index = states.indexOf(shift.status);
+
+        shift.status = states[(index + 1) % states.length];
+
+        render();
+    });
+
+    $("shiftSearch").addEventListener("input", render);
+    $("shiftFilter").addEventListener("change", render);
+
+    render();
+})();
+
+
+

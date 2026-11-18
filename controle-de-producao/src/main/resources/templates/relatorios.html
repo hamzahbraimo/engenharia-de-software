@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatórios | ACME Engineering</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="main-wrapper">
+
+        <div th:replace="~{fragments/header :: header}"></div>
+
+        <main class="main-content reports-page">
+
+            <section class="reports-heading">
+                <div>
+                    <h1>Relatórios</h1>
+                    <p>Consulta os resultados e indicadores da atividade de produção.</p>
+                </div>
+
+                <button class="primary-btn" id="exportReportsBtn">
+                    <i class="fa-solid fa-file-export"></i>
+                    Exportar relatório
+                </button>
+            </section>
+
+            <section class="reports-filters">
+
+                <div class="report-filter-group">
+                    <label for="reportPeriod">Período</label>
+                    <select id="reportPeriod">
+                        <option value="month">Últimos 30 dias</option>
+                        <option value="week">Últimos 7 dias</option>
+                        <option value="year">Últimos 12 meses</option>
+                    </select>
+                </div>
+
+                <div class="report-filter-group">
+                    <label for="reportType">Tipo de relatório</label>
+                    <select id="reportType">
+                        <option value="general">Visão geral</option>
+                        <option value="production">Produção</option>
+                        <option value="costs">Custos</option>
+                        <option value="performance">Desempenho</option>
+                    </select>
+                </div>
+
+                <button class="secondary-btn" id="applyReportFilters">
+                    <i class="fa-solid fa-filter"></i>
+                    Aplicar filtros
+                </button>
+
+            </section>
+
+            <section class="reports-stats">
+
+                <article class="report-stat-card">
+                    <div class="report-stat-icon navy">
+                        <i class="fa-solid fa-industry"></i>
+                    </div>
+                    <div>
+                        <p>Trabalhos concluídos</p>
+                        <h2 id="reportCompleted">28</h2>
+                        <span>Período selecionado</span>
+                    </div>
+                </article>
+
+                <article class="report-stat-card">
+                    <div class="report-stat-icon green">
+                        <i class="fa-solid fa-stopwatch"></i>
+                    </div>
+                    <div>
+                        <p>Horas de produção</p>
+                        <h2 id="reportHours">436 h</h2>
+                        <span>Tempo registado</span>
+                    </div>
+                </article>
+
+                <article class="report-stat-card">
+                    <div class="report-stat-icon orange">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div>
+                        <p>Custo de produção</p>
+                        <h2 id="reportCost">284.500 MT</h2>
+                        <span>Custos demonstrativos</span>
+                    </div>
+                </article>
+
+                <article class="report-stat-card">
+                    <div class="report-stat-icon blue">
+                        <i class="fa-solid fa-users"></i>
+                    </div>
+                    <div>
+                        <p>Artesãos ativos</p>
+                        <h2 id="reportWorkers">12</h2>
+                        <span>Equipa de produção</span>
+                    </div>
+                </article>
+
+            </section>
+
+            <section class="reports-grid">
+
+                <article class="report-panel">
+                    <div class="report-panel-header">
+                        <div>
+                            <h2>Produção mensal</h2>
+                            <p>Trabalhos concluídos por mês.</p>
+                        </div>
+                        <i class="fa-solid fa-chart-column"></i>
+                    </div>
+
+                    <div class="report-chart" id="productionChart"></div>
+                </article>
+
+                <article class="report-panel">
+                    <div class="report-panel-header">
+                        <div>
+                            <h2>Distribuição de custos</h2>
+                            <p>Comparação entre categorias de custos.</p>
+                        </div>
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </div>
+
+                    <div class="cost-distribution" id="costDistribution"></div>
+                </article>
+
+            </section>
+
+            <section class="reports-panel">
+
+                <div class="report-panel-header">
+                    <div>
+                        <h2>Resumo de desempenho</h2>
+                        <p>Indicadores gerais da atividade.</p>
+                    </div>
+                </div>
+
+                <div class="performance-list">
+
+                    <div class="performance-item">
+                        <div>
+                            <span>Trabalhos concluídos</span>
+                            <strong>28</strong>
+                        </div>
+                        <div class="performance-bar">
+                            <span style="width: 80%"></span>
+                        </div>
+                    </div>
+
+                    <div class="performance-item">
+                        <div>
+                            <span>Trabalhos em produção</span>
+                            <strong>12</strong>
+                        </div>
+                        <div class="performance-bar">
+                            <span style="width: 55%"></span>
+                        </div>
+                    </div>
+
+                    <div class="performance-item">
+                        <div>
+                            <span>Trabalhos pendentes</span>
+                            <strong>4</strong>
+                        </div>
+                        <div class="performance-bar">
+                            <span style="width: 25%"></span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="reports-note">
+                <i class="fa-solid fa-circle-info"></i>
+                <p>
+                    Os relatórios são ilustrativos e utilizam dados fictícios.
+                    Numa versão integrada, serão calculados com base nos registos
+                    de produção validados.
+                </p>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
