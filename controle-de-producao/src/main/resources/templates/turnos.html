@@ -1,0 +1,230 @@
+
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestão de Turnos | ACME Engineering</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="main-wrapper">
+
+        <!-- HEADER -->
+        <div th:replace="~{fragments/header :: header}"></div>
+
+        <main class="main-content shifts-content">
+
+            <!-- CABEÇALHO -->
+            <section class="shifts-heading">
+
+                <div>
+                    <span class="section-eyebrow">SHIFT MANAGEMENT</span>
+                    <h1>Gestão de Turnos</h1>
+                    <p>Organização e acompanhamento dos horários de trabalho.</p>
+                </div>
+
+                <button class="shifts-primary-btn" id="addShiftBtn">
+                    <i class="fa-solid fa-plus"></i>
+                    Novo turno
+                </button>
+
+            </section>
+
+            <!-- INDICADORES -->
+            <section class="shifts-stats">
+
+                <article class="shifts-stat-card">
+                    <i class="fa-solid fa-calendar-days"></i>
+
+                    <div>
+                        <span>Total de turnos</span>
+                        <h2 id="totalShifts">0</h2>
+                    </div>
+                </article>
+
+                <article class="shifts-stat-card">
+                    <i class="fa-solid fa-play"></i>
+
+                    <div>
+                        <span>Em andamento</span>
+                        <h2 id="activeShifts">0</h2>
+                    </div>
+                </article>
+
+                <article class="shifts-stat-card">
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    <div>
+                        <span>Concluídos</span>
+                        <h2 id="completedShifts">0</h2>
+                    </div>
+                </article>
+
+                <article class="shifts-stat-card">
+                    <i class="fa-solid fa-clock"></i>
+
+                    <div>
+                        <span>Planeados</span>
+                        <h2 id="plannedShifts">0</h2>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- LISTA DE TURNOS -->
+            <section class="shifts-panel">
+
+                <div class="shifts-toolbar">
+
+                    <div>
+                        <h2>Turnos registados</h2>
+                        <p>Consulte os horários e os responsáveis da produção.</p>
+                    </div>
+
+                    <div class="shifts-filters">
+
+                        <input
+                            type="search"
+                            id="shiftSearch"
+                            placeholder="Pesquisar turno...">
+
+                        <select id="shiftFilter" aria-label="Filtrar turnos">
+                            <option value="all">Todos os estados</option>
+                            <option value="Planeado">Planeado</option>
+                            <option value="Em andamento">Em andamento</option>
+                            <option value="Concluído">Concluído</option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="shifts-table-wrapper">
+
+                    <table class="shifts-table">
+
+                        <thead>
+                            <tr>
+                                <th>Referência</th>
+                                <th>Turno</th>
+                                <th>Horário</th>
+                                <th>Responsável</th>
+                                <th>Data</th>
+                                <th>Estado</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="shiftsTableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="shiftsEmpty" class="shifts-empty" hidden>
+                    Nenhum turno encontrado.
+                </p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- MODAL: NOVO TURNO -->
+<div class="shifts-modal" id="shiftModal">
+
+    <div class="shifts-modal-content">
+
+        <div class="shifts-modal-header">
+
+            <div>
+                <h2>Registar turno</h2>
+                <p>Introduza os dados do novo turno.</p>
+            </div>
+
+            <button type="button"
+                    class="shifts-close"
+                    data-close="shiftModal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <form id="shiftForm">
+
+            <div class="shifts-form-group">
+                <label for="shiftName">Nome do turno</label>
+                <input type="text" id="shiftName"
+                       placeholder="Ex.: Turno da manhã" required>
+            </div>
+
+            <div class="shifts-form-group">
+                <label for="shiftStart">Hora de início</label>
+                <input type="time" id="shiftStart" required>
+            </div>
+
+            <div class="shifts-form-group">
+                <label for="shiftEnd">Hora de fim</label>
+                <input type="time" id="shiftEnd" required>
+            </div>
+
+            <div class="shifts-form-group">
+                <label for="shiftResponsible">Responsável</label>
+
+                <select id="shiftResponsible" required>
+                    <option value="">Selecionar responsável</option>
+                    <option value="Carlos Mucavele">Carlos Mucavele</option>
+                    <option value="Ana Cossa">Ana Cossa</option>
+                    <option value="José Matola">José Matola</option>
+                    <option value="Pedro Nhantumbo">Pedro Nhantumbo</option>
+                </select>
+            </div>
+
+            <div class="shifts-form-group">
+                <label for="shiftDate">Data</label>
+                <input type="date" id="shiftDate" required>
+            </div>
+
+            <div class="shifts-modal-actions">
+
+                <button type="button"
+                        class="shifts-secondary-btn"
+                        data-close="shiftModal">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="shifts-primary-btn">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Guardar turno
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+
+</body>
+</html>

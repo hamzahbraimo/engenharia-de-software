@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestão da Produção | ACME Engineering</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="main-wrapper">
+
+        <div th:replace="~{fragments/header :: header}"></div>
+
+        <main class="main-content production-page">
+
+            <!-- Cabeçalho -->
+            <section class="page-heading production-heading">
+                <div>
+                    <span class="section-eyebrow">PRODUCTION MANAGEMENT</span>
+                    <h1>Gestão da Produção</h1>
+                    <p>Gira e acompanhe os trabalhos e as respetivas etapas de produção.</p>
+                </div>
+
+                <button class="primary-action" id="openWorkModal">
+                    <i class="fa-solid fa-plus"></i>
+                    Novo trabalho
+                </button>
+            </section>
+
+            <!-- Indicadores -->
+            <section class="production-summary">
+
+                <article class="summary-card">
+                    <span>Total de trabalhos</span>
+                    <strong id="totalWorks">6</strong>
+                    <i class="fa-solid fa-clipboard-list"></i>
+                </article>
+
+                <article class="summary-card">
+                    <span>Em produção</span>
+                    <strong id="activeWorks">3</strong>
+                    <i class="fa-solid fa-gears"></i>
+                </article>
+
+                <article class="summary-card">
+                    <span>Concluídos</span>
+                    <strong id="completedWorks">2</strong>
+                    <i class="fa-solid fa-circle-check"></i>
+                </article>
+
+                <article class="summary-card">
+                    <span>Pendentes</span>
+                    <strong id="pendingWorks">1</strong>
+                    <i class="fa-solid fa-clock"></i>
+                </article>
+
+            </section>
+
+            <!-- Lista de trabalhos -->
+            <section class="production-list-panel">
+
+                <div class="production-list-heading">
+                    <div>
+                        <h2>Trabalhos registados</h2>
+                        <p>Consulte e acompanhe os trabalhos de produção.</p>
+                    </div>
+                </div>
+
+                <div class="production-toolbar">
+
+                    <div class="production-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input
+                            type="search"
+                            id="workSearch"
+                            placeholder="Pesquisar referência ou trabalho...">
+                    </div>
+
+                    <select id="statusFilter" aria-label="Filtrar por estado">
+                        <option value="all">Todos os estados</option>
+                        <option value="Pendente">Pendente</option>
+                        <option value="Em produção">Em produção</option>
+                        <option value="Concluído">Concluído</option>
+                    </select>
+
+                </div>
+
+                <div class="table-responsive">
+                    <table class="production-management-table">
+                        <thead>
+                            <tr>
+                                <th>Referência</th>
+                                <th>Trabalho</th>
+                                <th>Artesão responsável</th>
+                                <th>Data de início</th>
+                                <th>Progresso</th>
+                                <th>Estado</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="productionTableBody">
+
+                            <tr data-status="Em produção">
+                                <td class="work-reference">ACM-001</td>
+                                <td>Conexão metálica A</td>
+                                <td>João Manuel</td>
+                                <td>10/11/2026</td>
+                                <td>
+                                    <div class="work-progress">
+                                        <div class="progress-track">
+                                            <div class="progress-fill" style="width:75%"></div>
+                                        </div>
+                                        <span>75%</span>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge in-progress">Em produção</span></td>
+                                <td>
+                                    <button class="table-action view-work"
+                                            data-reference="ACM-001"
+                                            title="Consultar trabalho">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr data-status="Em produção">
+                                <td class="work-reference">ACM-002</td>
+                                <td>Válvula industrial B</td>
+                                <td>Pedro Carlos</td>
+                                <td>11/11/2026</td>
+                                <td>
+                                    <div class="work-progress">
+                                        <div class="progress-track">
+                                            <div class="progress-fill" style="width:45%"></div>
+                                        </div>
+                                        <span>45%</span>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge in-progress">Em produção</span></td>
+                                <td>
+                                    <button class="table-action view-work"
+                                            data-reference="ACM-002"
+                                            title="Consultar trabalho">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr data-status="Em produção">
+                                <td class="work-reference">ACM-003</td>
+                                <td>Adaptador metálico C</td>
+                                <td>Maria Silva</td>
+                                <td>12/11/2026</td>
+                                <td>
+                                    <div class="work-progress">
+                                        <div class="progress-track">
+                                            <div class="progress-fill" style="width:90%"></div>
+                                        </div>
+                                        <span>90%</span>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge in-progress">Em produção</span></td>
+                                <td>
+                                    <button class="table-action view-work"
+                                            data-reference="ACM-003"
+                                            title="Consultar trabalho">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr data-status="Pendente">
+                                <td class="work-reference">ACM-004</td>
+                                <td>Flange industrial D</td>
+                                <td>Carlos Luís</td>
+                                <td>13/11/2026</td>
+                                <td>
+                                    <div class="work-progress">
+                                        <div class="progress-track">
+                                            <div class="progress-fill" style="width:0%"></div>
+                                        </div>
+                                        <span>0%</span>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge pending">Pendente</span></td>
+                                <td>
+                                    <button class="table-action view-work"
+                                            data-reference="ACM-004"
+                                            title="Consultar trabalho">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr data-status="Concluído">
+                                <td class="work-reference">ACM-005</td>
+                                <td>Conector metálico E</td>
+                                <td>João Manuel</td>
+                                <td>05/11/2026</td>
+                                <td>
+                                    <div class="work-progress">
+                                        <div class="progress-track">
+                                            <div class="progress-fill" style="width:100%"></div>
+                                        </div>
+                                        <span>100%</span>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge completed">Concluído</span></td>
+                                <td>
+                                    <button class="table-action view-work"
+                                            data-reference="ACM-005"
+                                            title="Consultar trabalho">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <tr data-status="Concluído">
+                                <td class="work-reference">ACM-006</td>
+                                <td>União industrial F</td>
+                                <td>Pedro Carlos</td>
+                                <td>03/11/2026</td>
+                                <td>
+                                    <div class="work-progress">
+                                        <div class="progress-track">
+                                            <div class="progress-fill" style="width:100%"></div>
+                                        </div>
+                                        <span>100%</span>
+                                    </div>
+                                </td>
+                                <td><span class="status-badge completed">Concluído</span></td>
+                                <td>
+                                    <button class="table-action view-work"
+                                            data-reference="ACM-006"
+                                            title="Consultar trabalho">
+                                        <i class="fa-regular fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <p class="empty-table-message" id="emptyTableMessage">
+                    Não foram encontrados trabalhos.
+                </p>
+
+            </section>
+
+        </main>
+
+    </div>
+</div>
+
+<!-- Modal: Novo trabalho -->
+<div class="modal-overlay" id="workModal">
+
+    <div class="work-modal">
+
+        <div class="modal-heading">
+            <div>
+                <h2>Novo trabalho</h2>
+                <p>Registe uma nova encomenda para produção.</p>
+            </div>
+
+            <button type="button" class="modal-close" id="closeWorkModal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="workForm">
+
+            <div class="modal-form-group">
+                <label for="workName">Nome do trabalho</label>
+                <input type="text" id="workName"
+                       placeholder="Ex.: Conexão metálica"
+                       required>
+            </div>
+
+            <div class="modal-form-group">
+                <label for="workArtisan">Artesão responsável</label>
+                <select id="workArtisan" required>
+                    <option value="">Selecionar artesão</option>
+                    <option value="João Manuel">João Manuel</option>
+                    <option value="Pedro Carlos">Pedro Carlos</option>
+                    <option value="Maria Silva">Maria Silva</option>
+                    <option value="Carlos Luís">Carlos Luís</option>
+                </select>
+            </div>
+
+            <div class="modal-form-group">
+                <label for="workStartDate">Data de início prevista</label>
+                <input type="date" id="workStartDate" required>
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="secondary-action"
+                        id="cancelWorkModal">Cancelar</button>
+
+                <button type="submit" class="primary-action">
+                    Registar trabalho
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- Modal: Consultar trabalho -->
+<div class="modal-overlay" id="detailsModal">
+
+    <div class="work-modal">
+
+        <div class="modal-heading">
+            <div>
+                <h2>Detalhes do trabalho</h2>
+                <p>Informação e etapas de produção.</p>
+            </div>
+
+            <button type="button" class="modal-close" id="closeDetailsModal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="workDetailsContent" class="work-details-content"></div>
+
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

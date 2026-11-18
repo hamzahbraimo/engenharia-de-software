@@ -1,0 +1,45 @@
+
+<header th:fragment="header" class="topbar">
+
+    <div class="topbar-left">
+
+        <button class="menu-toggle"
+                id="menuToggle"
+                type="button"
+                aria-label="Abrir ou fechar menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <div class="breadcrumb">
+            <span>ACME</span>
+            <i class="fa-solid fa-chevron-right"></i>
+            <strong>Dashboard</strong>
+        </div>
+
+    </div>
+
+    <div class="topbar-right">
+
+        <button class="icon-button"
+                type="button"
+                aria-label="Notificações">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notification-dot"></span>
+        </button>
+
+        <div class="topbar-divider"></div>
+
+        <div class="user-profile">
+            <div class="user-avatar">AD</div>
+
+            <div class="user-details">
+                <strong>Administrador</strong>
+                <span>Gestor do sistema</span>
+            </div>
+
+            <i class="fa-solid fa-chevron-down profile-arrow"></i>
+        </div>
+
+    </div>
+
+</header>

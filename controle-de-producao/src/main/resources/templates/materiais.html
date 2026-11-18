@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Gestão de Materiais | ACME Engineering</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+          
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <div class="main-wrapper">
+
+        <!-- HEADER -->
+        <div th:replace="~{fragments/header :: header}"></div>
+
+        <main class="main-content materials-content">
+
+            <!-- CABEÇALHO DA PÁGINA -->
+            <section class="materials-heading">
+
+                <div>
+                    <span class="section-eyebrow">INVENTORY MANAGEMENT</span>
+                    <h1>Gestão de Materiais</h1>
+                    <p>Controlo de materiais, disponibilidade e níveis de stock.</p>
+                </div>
+
+                <button class="materials-primary-btn" id="addMaterialBtn">
+                    <i class="fa-solid fa-plus"></i>
+                    Novo material
+                </button>
+
+            </section>
+
+            <!-- INDICADORES -->
+            <section class="materials-stats">
+
+                <article class="materials-stat-card">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+
+                    <div>
+                        <span>Total de materiais</span>
+                        <h2 id="totalMaterials">0</h2>
+                    </div>
+                </article>
+
+                <article class="materials-stat-card">
+                    <i class="fa-solid fa-circle-check"></i>
+
+                    <div>
+                        <span>Disponíveis</span>
+                        <h2 id="availableMaterials">0</h2>
+                    </div>
+                </article>
+
+                <article class="materials-stat-card">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+
+                    <div>
+                        <span>Stock baixo</span>
+                        <h2 id="lowMaterials">0</h2>
+                    </div>
+                </article>
+
+                <article class="materials-stat-card">
+                    <i class="fa-solid fa-circle-xmark"></i>
+
+                    <div>
+                        <span>Sem stock</span>
+                        <h2 id="outMaterials">0</h2>
+                    </div>
+                </article>
+
+            </section>
+
+            <!-- LISTA DE MATERIAIS -->
+            <section class="materials-panel">
+
+                <div class="materials-toolbar">
+
+                    <div>
+                        <h2>Lista de materiais</h2>
+                        <p>Consulte e acompanhe os materiais registados.</p>
+                    </div>
+
+                    <div class="materials-filters">
+
+                        <input
+                            type="search"
+                            id="materialSearch"
+                            placeholder="Pesquisar material...">
+
+                        <select id="materialFilter" aria-label="Filtrar materiais">
+                            <option value="all">Todos</option>
+                            <option value="available">Disponíveis</option>
+                            <option value="low">Stock baixo</option>
+                            <option value="out">Sem stock</option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+                <div class="materials-table-wrapper">
+
+                    <table class="materials-table">
+
+                        <thead>
+                            <tr>
+                                <th>Referência</th>
+                                <th>Material</th>
+                                <th>Unidade</th>
+                                <th>Quantidade</th>
+                                <th>Stock mínimo</th>
+                                <th>Preço unitário</th>
+                                <th>Estado</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="materialsTableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+                <p id="materialsEmpty" class="materials-empty" hidden>
+                    Nenhum material encontrado.
+                </p>
+
+            </section>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- MODAL: NOVO MATERIAL -->
+<div class="materials-modal" id="materialModal">
+
+    <div class="materials-modal-content">
+
+        <div class="materials-modal-header">
+
+            <div>
+                <h2>Novo material</h2>
+                <p>Preencha os dados do material.</p>
+            </div>
+
+            <button type="button"
+                    class="materials-close"
+                    data-close="materialModal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <form id="materialForm">
+
+            <div class="materials-form-group">
+                <label for="materialName">Nome do material</label>
+                <input type="text" id="materialName"
+                       placeholder="Ex.: Chapa de aço" required>
+            </div>
+
+            <div class="materials-form-group">
+                <label for="materialUnit">Unidade de medida</label>
+
+                <select id="materialUnit" required>
+                    <option value="Kg">Kg</option>
+                    <option value="Unidade">Unidade</option>
+                    <option value="Metro">Metro</option>
+                    <option value="Litro">Litro</option>
+                </select>
+            </div>
+
+            <div class="materials-form-group">
+                <label for="materialQuantity">Quantidade inicial</label>
+                <input type="number" id="materialQuantity"
+                       min="0" step="0.01" required>
+            </div>
+
+            <div class="materials-form-group">
+                <label for="materialMinimum">Stock mínimo</label>
+                <input type="number" id="materialMinimum"
+                       min="0" step="0.01" required>
+            </div>
+
+            <div class="materials-form-group">
+                <label for="materialPrice">Preço unitário (MZN)</label>
+                <input type="number" id="materialPrice"
+                       min="0" step="0.01" required>
+            </div>
+
+            <div class="materials-modal-actions">
+
+                <button type="button"
+                        class="materials-secondary-btn"
+                        data-close="materialModal">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="materials-primary-btn">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    Guardar material
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- MODAL: ENTRADA DE STOCK -->
+<div class="materials-modal" id="stockModal">
+
+    <div class="materials-modal-content">
+
+        <div class="materials-modal-header">
+
+            <div>
+                <h2>Entrada de stock</h2>
+                <p id="stockMaterialName">Material selecionado</p>
+            </div>
+
+            <button type="button"
+                    class="materials-close"
+                    data-close="stockModal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <form id="stockForm">
+
+            <input type="hidden" id="stockMaterialId">
+
+            <div class="materials-form-group">
+                <label for="stockQuantity">Quantidade recebida</label>
+                <input type="number" id="stockQuantity"
+                       min="0.01" step="0.01" required>
+            </div>
+
+            <div class="materials-form-group">
+                <label for="stockPrice">Preço unitário (MZN)</label>
+                <input type="number" id="stockPrice"
+                       min="0" step="0.01" required>
+            </div>
+
+            <div class="materials-modal-actions">
+
+                <button type="button"
+                        class="materials-secondary-btn"
+                        data-close="stockModal">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="materials-primary-btn">
+                    <i class="fa-solid fa-box"></i>
+                    Confirmar entrada
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+
+</body>
+</html>

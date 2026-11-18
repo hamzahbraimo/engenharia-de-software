@@ -1,0 +1,75 @@
+<aside th:fragment="sidebar" class="sidebar" id="sidebar">
+
+<button type="button" id="closeSidebar" class="close-sidebar" aria-label="Fechar menu">
+    <i class="fa-solid fa-xmark"></i>
+</button>
+
+  <div class="sidebar-brand">
+    <div class="brand-icon">
+      <i class="fa-solid fa-industry"></i>
+    </div>
+
+    <div class="brand-info">
+      <h2>ACME</h2>
+      <span>ENGINEERING</span>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <span class="section-label">MENU PRINCIPAL</span>
+
+    <nav class="sidebar-nav">
+      <a href="/" class="nav-link active">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Dashboard</span>
+      </a>
+
+      <a th:href="@{/producao}" class="nav-link">
+        <i class="fa-solid fa-industry"></i>
+        <span>Produção</span>
+      </a>
+
+      <a th:href="@{/materiais}" class="nav-link">
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <span>Materiais</span>
+      </a>
+
+      <a th:href="@{/turnos}" class="nav-link">
+        <i class="fa-solid fa-clock"></i>
+        <span>Turnos</span>
+      </a>
+    </nav>
+  </div>
+
+  <div class="sidebar-section">
+    <span class="section-label">GESTÃO E ANÁLISE</span>
+
+ <a th:href="@{/custos}" class="nav-link">
+    <i class="fa-solid fa-calculator"></i>
+    <span>Custos</span>
+</a>
+
+<a th:href="@{/relatorios}" class="nav-link">
+    <i class="fa-solid fa-chart-column"></i>
+    <span>Relatórios</span>
+</a>
+
+     <a th:href="@{/historico}" class="nav-link">
+    <i class="fa-solid fa-clock-rotate-left"></i>
+    <span>Análise Histórica</span>
+</a>
+    </nav>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-status">
+      <span class="status-dot"></span>
+      <span>Sistema operacional</span>
+    </div>
+
+    <div class="sidebar-version">
+      ACME Production Control
+      <small>Versão 1.0</small>
+    </div>
+  </div>
+</aside>

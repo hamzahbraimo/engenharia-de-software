@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="pt" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custos | ACME Engineering</title>
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <div th:replace="~{fragments/sidebar :: sidebar}"></div>
+
+    <div class="main-wrapper">
+
+        <div th:replace="~{fragments/header :: header}"></div>
+
+        <main class="main-content costs-page">
+
+            <section class="costs-heading">
+                <div>
+                    <h1>Gestão de Custos</h1>
+                    <p>Consulta e acompanha os custos associados aos trabalhos de produção.</p>
+                </div>
+
+                <button class="primary-btn" id="exportCostsBtn">
+                    <i class="fa-solid fa-download"></i>
+                    Exportar dados
+                </button>
+            </section>
+
+            <section class="costs-stats">
+
+                <article class="cost-stat-card">
+                    <div class="cost-stat-icon navy">
+                        <i class="fa-solid fa-coins"></i>
+                    </div>
+                    <div>
+                        <p>Custo total</p>
+                        <h2 id="totalCost">0 MT</h2>
+                    </div>
+                </article>
+
+                <article class="cost-stat-card">
+                    <div class="cost-stat-icon blue">
+                        <i class="fa-solid fa-boxes-stacked"></i>
+                    </div>
+                    <div>
+                        <p>Custos de materiais</p>
+                        <h2 id="materialsCost">0 MT</h2>
+                    </div>
+                </article>
+
+                <article class="cost-stat-card">
+                    <div class="cost-stat-icon orange">
+                        <i class="fa-solid fa-gears"></i>
+                    </div>
+                    <div>
+                        <p>Custos indiretos</p>
+                        <h2 id="indirectCost">0 MT</h2>
+                    </div>
+                </article>
+
+                <article class="cost-stat-card">
+                    <div class="cost-stat-icon green">
+                        <i class="fa-solid fa-briefcase"></i>
+                    </div>
+                    <div>
+                        <p>Trabalhos analisados</p>
+                        <h2 id="analyzedJobs">0</h2>
+                    </div>
+                </article>
+
+            </section>
+
+            <section class="costs-panel">
+
+                <div class="costs-panel-header">
+                    <div>
+                        <h2>Custos por trabalho</h2>
+                        <p>Discriminação dos custos registados em cada trabalho.</p>
+                    </div>
+                </div>
+
+                <div class="costs-toolbar">
+                    <div class="costs-search">
+                        <i class="fa-solid fa-search"></i>
+                        <input type="text" id="costSearch"
+                               placeholder="Pesquisar trabalho...">
+                    </div>
+
+                    <select id="costFilter">
+                        <option value="all">Todos os trabalhos</option>
+                        <option value="high">Custo superior a 50.000 MT</option>
+                        <option value="low">Custo até 50.000 MT</option>
+                    </select>
+                </div>
+
+                <div class="costs-table-container">
+                    <table class="costs-table">
+                        <thead>
+                        <tr>
+                            <th>Referência</th>
+                            <th>Trabalho</th>
+                            <th>Materiais</th>
+                            <th>Custos indiretos</th>
+                            <th>Custo total</th>
+                            <th>Ação</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="costsTableBody"></tbody>
+                    </table>
+                </div>
+
+                <div id="costsEmpty" class="costs-empty" hidden>
+                    <i class="fa-solid fa-calculator"></i>
+                    <p>Nenhum custo encontrado.</p>
+                </div>
+
+            </section>
+
+            <section class="costs-note">
+                <i class="fa-solid fa-circle-info"></i>
+                <p>
+                    Os valores apresentados são demonstrativos.
+                    Os custos indiretos são estimativas fictícias para efeitos
+                    de apresentação do frontend.
+                </p>
+            </section>
+
+        </main>
+    </div>
+</div>
+
+<!-- Modal de detalhes -->
+<div class="costs-modal" id="costDetailsModal">
+    <div class="costs-modal-content">
+
+        <div class="costs-modal-header">
+            <div>
+                <h2>Detalhes do custo</h2>
+                <p id="detailReference">Trabalho</p>
+            </div>
+
+            <button class="modal-close" data-close="costDetailsModal">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div id="costDetailsContent"></div>
+
+        <div class="costs-modal-actions">
+            <button class="secondary-btn" data-close="costDetailsModal">
+                Fechar
+            </button>
+        </div>
+
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
