@@ -14,4 +14,9 @@ public class HomeController {
 public String login() {
     return "login";
 }
+
+@GetMapping("/producao")
+public String producao() {
+    return "producao";
+}
 }
