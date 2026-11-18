@@ -74,3 +74,58 @@ function initializeSidebar() {
     });
 
 }
+
+
+//LOGIN 
+
+
+const togglePassword = document.getElementById("togglePassword");
+
+if (togglePassword) {
+    togglePassword.addEventListener("click", function () {
+        const passwordInput = document.getElementById("password");
+        const icon = this.querySelector("i");
+
+        if (passwordInput.type === "password") {
+            passwordInput.type = "text";
+            icon.classList.replace("fa-eye", "fa-eye-slash");
+        } else {
+            passwordInput.type = "password";
+            icon.classList.replace("fa-eye-slash", "fa-eye");
+        }
+    });
+}
+
+
+const loginForm = document.getElementById("loginForm");
+
+if (loginForm) {
+    loginForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const message = document.getElementById("loginMessage");
+
+        message.className = "login-message-box";
+
+        if (!email || !password) {
+            message.textContent = "Preencha todos os campos.";
+            message.classList.add("error");
+            return;
+        }
+
+        if (!email.includes("@") || !email.includes(".")) {
+            message.textContent = "Introduza um endereço de email válido.";
+            message.classList.add("error");
+            return;
+        }
+
+        message.textContent = "Login bem-sucedido!";
+        message.classList.add("success");
+
+        setTimeout(function () {
+            window.location.href = "/";
+        }, 1000);
+    });
+}
