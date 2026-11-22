@@ -8,6 +8,7 @@ public class ControleDeProducaoApplication {
 
 	public static void main(String[] args) {
 		SpringApplication.run(ControleDeProducaoApplication.class, args);
+		
 	}
 
 }

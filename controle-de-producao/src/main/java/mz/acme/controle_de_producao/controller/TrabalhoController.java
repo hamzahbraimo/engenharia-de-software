@@ -1,7 +1,8 @@
 
 package mz.acme.controle_de_producao.controller;
 
-import mz.acme.controle_de_producao.entity.Trabalho;
+import mz.acme.controle_de_producao.dto.TrabalhoRequest;
+import mz.acme.controle_de_producao.dto.TrabalhoResponse;
 import mz.acme.controle_de_producao.service.TrabalhoService;
 
 import org.springframework.web.bind.annotation.*;
@@ -21,29 +22,29 @@ public class TrabalhoController {
 
     // GET - Listar todos os trabalhos
     @GetMapping
-    public List<Trabalho> listarTodos() {
+    public List<TrabalhoResponse> listarTodos() {
         return trabalhoService.listarTodos();
     }
 
     // GET - Consultar trabalho por ID
     @GetMapping("/{id}")
-    public Trabalho buscarPorId(@PathVariable Integer id) {
+    public TrabalhoResponse buscarPorId(@PathVariable Integer id) {
         return trabalhoService.buscarPorId(id);
     }
 
     // POST - Criar trabalho
     @PostMapping
-    public Trabalho criar(@RequestBody Trabalho trabalho) {
-        return trabalhoService.criar(trabalho);
+    public TrabalhoResponse criar(@RequestBody TrabalhoRequest request) {
+        return trabalhoService.criar(request);
     }
 
     // PUT - Atualizar trabalho
     @PutMapping("/{id}")
-    public Trabalho atualizar(
+    public TrabalhoResponse atualizar(
             @PathVariable Integer id,
-            @RequestBody Trabalho trabalho) {
+            @RequestBody TrabalhoRequest request) {
 
-        return trabalhoService.atualizar(id, trabalho);
+        return trabalhoService.atualizar(id, request);
     }
 
     // DELETE - Eliminar trabalho
@@ -54,7 +55,7 @@ public class TrabalhoController {
 
     // PATCH - Alterar estado
     @PatchMapping("/{id}/estado")
-    public Trabalho alterarEstado(
+    public TrabalhoResponse alterarEstado(
             @PathVariable Integer id,
             @RequestBody Boolean estado) {
 
